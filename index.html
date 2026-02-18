@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="hi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>नाम जाप काउंटर | Nam Jap Counter</title>
+    <meta name="description"
+        content="A beautiful spiritual Nam Jap counter app in Hindi and English for daily chanting practice." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@300;400;600;700;900&family=Cinzel+Decorative:wght@400;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#FF9933" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Nam Jap" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --gold: #FFD700;
+            --gold-light: #FFF0A0;
+            --gold-dark: #B8860B;
+            --saffron: #FF9933;
+            --saffron-light: #FFB366;
+            --deep-purple: #1a0533;
+            --purple: #2d0a5e;
+            --purple-mid: #4a1080;
+            --purple-light: #7b2fbe;
+            --rose: #e91e8c;
+            --rose-light: #ff6ec7;
+            --white: #ffffff;
+            --white-80: rgba(255, 255, 255, 0.8);
+            --white-60: rgba(255, 255, 255, 0.6);
+            --white-20: rgba(255, 255, 255, 0.2);
+            --white-10: rgba(255, 255, 255, 0.1);
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+            background: var(--deep-purple);
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        /* ── Animated Background ── */
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: radial-gradient(ellipse at 20% 20%, #3d0f6e 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, #5c1a00 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 50%, #1a0533 0%, #0a0015 100%);
+            animation: bgPulse 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes bgPulse {
+            0% {
+                filter: brightness(1);
+            }
+
+            100% {
+                filter: brightness(1.15);
+            }
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: float linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: translateY(-10vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Mandala rings */
+        .mandala-ring {
+            position: fixed;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 215, 0, 0.08);
+            animation: rotateSlow linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes rotateSlow {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        /* ── Main Container ── */
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 16px 40px;
+        }
+
+        /* ── Header ── */
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+            width: 100%;
+        }
+
+        .om-symbol {
+            font-size: 3rem;
+            line-height: 1;
+            background: linear-gradient(135deg, var(--gold), var(--saffron), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px rgba(255, 153, 51, 0.8));
+            animation: omGlow 3s ease-in-out infinite alternate;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        @keyframes omGlow {
+            0% {
+                filter: drop-shadow(0 0 15px rgba(255, 153, 51, 0.6));
+            }
+
+            100% {
+                filter: drop-shadow(0 0 35px rgba(255, 215, 0, 1));
+            }
+        }
+
+        .app-title-hi {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--gold), var(--saffron-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            letter-spacing: 2px;
+        }
+
+        .app-title-en {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 0.85rem;
+            color: var(--white-60);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .divider {
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 12px auto;
+        }
+
+        /* ── Language Toggle ── */
+        .lang-toggle {
+            display: flex;
+            background: var(--white-10);
+            border: 1px solid var(--white-20);
+            border-radius: 50px;
+            padding: 4px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .lang-btn {
+            padding: 8px 24px;
+            border: none;
+            border-radius: 50px;
+            background: transparent;
+            color: var(--white-60);
+            font-size: 0.9rem;
+            font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .lang-btn.active {
+            background: linear-gradient(135deg, var(--saffron), var(--gold));
+            color: var(--deep-purple);
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(255, 153, 51, 0.4);
+        }
+
+        /* ── Name Selector ── */
+        .name-section {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--white-60);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .name-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .name-chip {
+            padding: 10px 6px;
+            border: 1px solid var(--white-20);
+            border-radius: 12px;
+            background: var(--white-10);
+            color: var(--white-80);
+            font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+            font-size: 0.82rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(8px);
+            line-height: 1.3;
+        }
+
+        .name-chip:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            transform: translateY(-2px);
+        }
+
+        .name-chip.selected {
+            background: linear-gradient(135deg, rgba(255, 153, 51, 0.3), rgba(255, 215, 0, 0.2));
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3), inset 0 0 20px rgba(255, 215, 0, 0.05);
+        }
+
+        /* ── Custom Name Input ── */
+        .custom-input-wrap {
+            margin-top: 10px;
+            position: relative;
+        }
+
+        .custom-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--white-20);
+            border-radius: 12px;
+            background: var(--white-10);
+            color: var(--white);
+            font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(8px);
+        }
+
+        .custom-input::placeholder {
+            color: var(--white-60);
+        }
+
+        .custom-input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+        }
+
+        /* ── Counter Display ── */
+        .counter-card {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 28px;
+            padding: 32px 24px;
+            text-align: center;
+            margin-bottom: 20px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .counter-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(255, 215, 0, 0.05) 0%, transparent 60%);
+            animation: cardGlow 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes cardGlow {
+            0% {
+                opacity: 0.5;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .current-name {
+            font-family: 'Noto Sans Devanagari', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--gold), var(--saffron-light), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            min-height: 2.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .current-name-en {
+            font-size: 0.85rem;
+            color: var(--white-60);
+            letter-spacing: 2px;
+            margin-bottom: 24px;
+            font-style: italic;
+        }
+
+        .count-display {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 5rem;
+            font-weight: 700;
+            line-height: 1;
+            background: linear-gradient(180deg, #ffffff 0%, var(--gold) 60%, var(--saffron) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.5));
+            transition: all 0.15s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .count-display.bump {
+            transform: scale(1.12);
+            filter: drop-shadow(0 0 50px rgba(255, 215, 0, 0.9));
+        }
+
+        .mala-progress {
+            margin-top: 16px;
+            font-size: 0.8rem;
+            color: var(--white-60);
+        }
+
+        .mala-count {
+            font-size: 1.1rem;
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        /* Bead progress bar */
+        .bead-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            justify-content: center;
+            margin-top: 16px;
+            padding: 0 8px;
+        }
+
+        .bead {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .bead.done {
+            background: linear-gradient(135deg, var(--gold), var(--saffron));
+            border-color: var(--gold);
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+        }
+
+        .bead.current {
+            background: linear-gradient(135deg, var(--rose), var(--rose-light));
+            border-color: var(--rose-light);
+            box-shadow: 0 0 12px rgba(233, 30, 140, 0.8);
+            animation: beadPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes beadPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.3);
+            }
+        }
+
+        /* ── Target Setting ── */
+        .target-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .target-label {
+            font-size: 0.8rem;
+            color: var(--white-60);
+            white-space: nowrap;
+            min-width: 70px;
+        }
+
+        .target-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid var(--white-20);
+            border-radius: 10px;
+            background: var(--white-10);
+            color: var(--white);
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .target-input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+        }
+
+        .target-presets {
+            display: flex;
+            gap: 6px;
+        }
+
+        .preset-btn {
+            padding: 8px 12px;
+            border: 1px solid var(--white-20);
+            border-radius: 8px;
+            background: var(--white-10);
+            color: var(--white-80);
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .preset-btn:hover,
+        .preset-btn.active {
+            background: rgba(255, 215, 0, 0.2);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        /* ── Action Buttons ── */
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            margin-bottom: 16px;
+        }
+
+        .btn-jap {
+            flex: 1;
+            padding: 22px 16px;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(135deg, var(--saffron), var(--gold), var(--saffron-light));
+            color: var(--deep-purple);
+            font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 8px 30px rgba(255, 153, 51, 0.5), 0 2px 0 rgba(0, 0, 0, 0.3);
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .btn-jap::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), transparent);
+            border-radius: inherit;
+        }
+
+        .btn-jap:active {
+            transform: scale(0.96) translateY(2px);
+            box-shadow: 0 4px 15px rgba(255, 153, 51, 0.4), 0 0 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-jap.ripple-effect {
+            animation: ripple 0.3s ease-out;
+        }
+
+        @keyframes ripple {
+            0% {
+                box-shadow: 0 8px 30px rgba(255, 153, 51, 0.5), 0 0 0 0 rgba(255, 215, 0, 0.6);
+            }
+
+            100% {
+                box-shadow: 0 8px 30px rgba(255, 153, 51, 0.5), 0 0 0 30px rgba(255, 215, 0, 0);
+            }
+        }
+
+        .btn-undo {
+            padding: 22px 18px;
+            border: 1px solid var(--white-20);
+            border-radius: 20px;
+            background: var(--white-10);
+            color: var(--white-80);
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(10px);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-undo:active {
+            transform: scale(0.94);
+        }
+
+        .btn-undo:hover {
+            border-color: var(--white-60);
+            color: var(--white);
+        }
+
+        /* ── Secondary Buttons ── */
+        .btn-row-2 {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            padding: 12px 8px;
+            border: 1px solid var(--white-20);
+            border-radius: 14px;
+            background: var(--white-10);
+            color: var(--white-80);
+            font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(8px);
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--rose-light);
+            color: var(--rose-light);
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.96);
+        }
+
+        .btn-secondary.danger:hover {
+            border-color: #ff4444;
+            color: #ff4444;
+        }
+
+        /* ── Stats Row ── */
+        .stats-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: var(--white-10);
+            border: 1px solid var(--white-20);
+            border-radius: 16px;
+            padding: 14px 10px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--gold), var(--saffron-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--white-60);
+            margin-top: 2px;
+            line-height: 1.3;
+        }
+
+        /* ── Completion Banner ── */
+        .completion-banner {
+            display: none;
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 153, 51, 0.15));
+            border: 1px solid var(--gold);
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            animation: bannerIn 0.5s ease-out;
+        }
+
+        @keyframes bannerIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .completion-banner.show {
+            display: block;
+        }
+
+        .completion-banner .emoji {
+            font-size: 2.5rem;
+        }
+
+        .completion-banner p {
+            color: var(--gold);
+            font-weight: 600;
+            margin-top: 8px;
+            font-family: 'Noto Sans Devanagari', sans-serif;
+        }
+
+        /* ── Sound Toggle ── */
+        .sound-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .sound-label {
+            font-size: 0.8rem;
+            color: var(--white-60);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 3px;
+            top: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        input:checked+.toggle-slider {
+            background: linear-gradient(135deg, var(--saffron), var(--gold));
+        }
+
+        input:checked+.toggle-slider::before {
+            transform: translateX(20px);
+        }
+
+        /* ── Footer ── */
+        .footer {
+            margin-top: auto;
+            text-align: center;
+            color: var(--white-60);
+            font-size: 0.72rem;
+            padding-top: 16px;
+        }
+
+        /* ── Floating OM on tap ── */
+        .float-om {
+            position: fixed;
+            pointer-events: none;
+            font-size: 1.8rem;
+            animation: floatUp 1.2s ease-out forwards;
+            z-index: 999;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-120px) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 360px) {
+            .count-display {
+                font-size: 4rem;
+            }
+
+            .app-title-hi {
+                font-size: 1.5rem;
+            }
+
+            .name-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 481px) {
+            .container {
+                padding: 30px 24px 50px;
+            }
+
+            .count-display {
+                font-size: 6rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Animated Background -->
+    <div class="bg-layer"></div>
+    <div class="particles" id="particles"></div>
+
+    <!-- Mandala Rings -->
+    <div class="mandala-ring" style="width:300px;height:300px;top:50%;left:50%;animation-duration:30s;"></div>
+    <div class="mandala-ring"
+        style="width:500px;height:500px;top:50%;left:50%;animation-duration:50s;animation-direction:reverse;"></div>
+    <div class="mandala-ring" style="width:700px;height:700px;top:50%;left:50%;animation-duration:70s;"></div>
+
+    <div class="container">
+
+        <!-- Header -->
+        <div class="header">
+            <span class="om-symbol">ॐ</span>
+            <div class="app-title-hi">नाम जाप काउंटर</div>
+            <div class="app-title-en">Nam Jap Counter</div>
+            <div class="divider"></div>
+        </div>
+
+        <!-- Language Toggle -->
+        <div class="lang-toggle">
+            <button class="lang-btn active" id="btnHi" onclick="setLang('hi')">हिंदी</button>
+            <button class="lang-btn" id="btnEn" onclick="setLang('en')">English</button>
+        </div>
+
+        <!-- Name Selector -->
+        <div class="name-section">
+            <div class="section-label" id="lbl-select">नाम चुनें</div>
+            <div class="name-grid" id="nameGrid"></div>
+            <div class="custom-input-wrap">
+                <input class="custom-input" id="customName" type="text" placeholder="अपना नाम लिखें..."
+                    oninput="onCustomName()" />
+            </div>
+        </div>
+
+        <!-- Completion Banner -->
+        <div class="completion-banner" id="completionBanner">
+            <div class="emoji">🙏✨🎉</div>
+            <p id="completionText">माला पूरी हुई! जय हो!</p>
+        </div>
+
+        <!-- Counter Card -->
+        <div class="counter-card">
+            <div class="current-name" id="currentNameHi">राम</div>
+            <div class="current-name-en" id="currentNameEn">Ram</div>
+            <div class="count-display" id="countDisplay">0</div>
+            <div class="mala-progress">
+                <span id="malaLabel">माला:</span>
+                <span class="mala-count" id="malaCount">0</span>
+                &nbsp;|&nbsp;
+                <span id="totalLabel">कुल:</span>
+                <span class="mala-count" id="totalCount">0</span>
+            </div>
+            <!-- Bead Bar (108 beads) -->
+            <div class="bead-bar" id="beadBar"></div>
+        </div>
+
+        <!-- Target Setting -->
+        <div class="target-row">
+            <span class="target-label" id="lbl-target">लक्ष्य:</span>
+            <input class="target-input" id="targetInput" type="number" value="108" min="1" onchange="updateTarget()" />
+            <div class="target-presets">
+                <button class="preset-btn active" id="pre108" onclick="setPreset(108)">108</button>
+                <button class="preset-btn" id="pre1008" onclick="setPreset(1008)">1008</button>
+                <button class="preset-btn" id="pre11" onclick="setPreset(11)">11</button>
+            </div>
+        </div>
+
+        <!-- Main Buttons -->
+        <div class="btn-row">
+            <button class="btn-jap" id="japBtn" onclick="doJap()">
+                <span id="japBtnText">जाप करें 🙏</span>
+            </button>
+            <button class="btn-undo" onclick="undoJap()" title="Undo">↩</button>
+        </div>
+
+        <!-- Secondary Buttons -->
+        <div class="btn-row-2">
+            <button class="btn-secondary" onclick="resetCurrent()" id="btn-reset">🔄 रीसेट</button>
+            <button class="btn-secondary danger" onclick="resetAll()" id="btn-resetall">🗑️ सब रीसेट</button>
+            <button class="btn-secondary" onclick="shareCount()" id="btn-share">📤 शेयर</button>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-value" id="statToday">0</div>
+                <div class="stat-label" id="lbl-today">आज का जाप</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statMalas">0</div>
+                <div class="stat-label" id="lbl-malas">माला</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="statTotal">0</div>
+                <div class="stat-label" id="lbl-total">कुल जाप</div>
+            </div>
+        </div>
+
+        <!-- Sound Toggle -->
+        <div class="sound-row">
+            <span class="sound-label" id="lbl-sound">🔔 ध्वनि</span>
+            <label class="toggle-switch">
+                <input type="checkbox" id="soundToggle" checked />
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+
+        <div class="footer">
+            <p>🙏 हर नाम में ईश्वर का वास है 🙏</p>
+            <p style="margin-top:4px; font-size:0.65rem; opacity:0.5;">Nam Jap Counter v1.0</p>
+        </div>
+    </div>
+
+    <script>
+        // ── Data ──────────────────────────────────────────────────────────────────
+        const NAMES = [
+            { hi: 'राम', en: 'Ram', mantra: 'जय श्री राम' },
+            { hi: 'कृष्ण', en: 'Krishna', mantra: 'हरे कृष्ण' },
+            { hi: 'शिव', en: 'Shiva', mantra: 'ॐ नमः शिवाय' },
+            { hi: 'हनुमान', en: 'Hanuman', mantra: 'जय हनुमान' },
+            { hi: 'दुर्गा', en: 'Durga', mantra: 'जय माँ दुर्गा' },
+            { hi: 'गणेश', en: 'Ganesha', mantra: 'जय गणेश' },
+            { hi: 'लक्ष्मी', en: 'Lakshmi', mantra: 'जय माँ लक्ष्मी' },
+            { hi: 'सरस्वती', en: 'Saraswati', mantra: 'जय माँ सरस्वती' },
+            { hi: 'विष्णु', en: 'Vishnu', mantra: 'ॐ नमो नारायण' },
+        ];
+
+        const I18N = {
+            hi: {
+                selectLabel: 'नाम चुनें',
+                targetLabel: 'लक्ष्य:',
+                japBtn: 'जाप करें 🙏',
+                malaLabel: 'माला:',
+                totalLabel: 'कुल:',
+                todayLabel: 'आज का जाप',
+                malasLabel: 'माला',
+                totalStatLabel: 'कुल जाप',
+                soundLabel: '🔔 ध्वनि',
+                resetBtn: '🔄 रीसेट',
+                resetAllBtn: '🗑️ सब रीसेट',
+                shareBtn: '📤 शेयर',
+                customPlaceholder: 'अपना नाम लिखें...',
+                completionText: (m) => `${m} माला पूरी! जय हो! 🙏`,
+                shareText: (name, count, malas, total) =>
+                    `🙏 ${name} का नाम जाप\nआज: ${count} | माला: ${malas} | कुल: ${total}\n\nजय हो! 🙏`,
+            },
+            en: {
+                selectLabel: 'Choose Name',
+                targetLabel: 'Target:',
+                japBtn: 'Chant 🙏',
+                malaLabel: 'Mala:',
+                totalLabel: 'Total:',
+                todayLabel: "Today's Count",
+                malasLabel: 'Malas',
+                totalStatLabel: 'Total Chants',
+                soundLabel: '🔔 Sound',
+                resetBtn: '🔄 Reset',
+                resetAllBtn: '🗑️ Reset All',
+                shareBtn: '📤 Share',
+                customPlaceholder: 'Type your name...',
+                completionText: (m) => `${m} Mala${m > 1 ? 's' : ''} Complete! Jai Ho! 🙏`,
+                shareText: (name, count, malas, total) =>
+                    `🙏 ${name} Nam Jap\nToday: ${count} | Malas: ${malas} | Total: ${total}\n\nJai Ho! 🙏`,
+            },
+        };
+
+        // ── State ─────────────────────────────────────────────────────────────────
+        let lang = 'hi';
+        let selectedIdx = 0;
+        let customNameVal = '';
+        let count = 0;
+        let malasDone = 0;
+        let totalAllTime = 0;
+        let todayCount = 0;
+        let target = 108;
+        let history = [];
+        let lastDate = new Date().toDateString();
+
+        // Load from localStorage
+        function loadState() {
+            try {
+                const s = JSON.parse(localStorage.getItem('namjap') || '{}');
+                lang = s.lang || 'hi';
+                selectedIdx = s.selectedIdx ?? 0;
+                customNameVal = s.customNameVal || '';
+                count = s.count || 0;
+                malasDone = s.malasDone || 0;
+                totalAllTime = s.totalAllTime || 0;
+                target = s.target || 108;
+                history = s.history || [];
+                lastDate = s.lastDate || new Date().toDateString();
+                todayCount = (lastDate === new Date().toDateString()) ? (s.todayCount || 0) : 0;
+            } catch (e) { }
+        }
+
+        function saveState() {
+            localStorage.setItem('namjap', JSON.stringify({
+                lang, selectedIdx, customNameVal, count, malasDone,
+                totalAllTime, todayCount, target, history,
+                lastDate: new Date().toDateString()
+            }));
+        }
+
+        // ── Init ──────────────────────────────────────────────────────────────────
+        loadState();
+        buildNameGrid();
+        buildBeadBar();
+        applyLang();
+        render();
+
+        // ── Build UI ──────────────────────────────────────────────────────────────
+        function buildNameGrid() {
+            const grid = document.getElementById('nameGrid');
+            grid.innerHTML = '';
+            NAMES.forEach((n, i) => {
+                const chip = document.createElement('button');
+                chip.className = 'name-chip' + (i === selectedIdx && !customNameVal ? ' selected' : '');
+                chip.innerHTML = `<span style="font-size:1rem">${n.hi}</span><br><span style="font-size:0.7rem;opacity:0.7">${n.en}</span>`;
+                chip.onclick = () => selectName(i);
+                grid.appendChild(chip);
+            });
+        }
+
+        function buildBeadBar() {
+            const bar = document.getElementById('beadBar');
+            bar.innerHTML = '';
+            for (let i = 0; i < 108; i++) {
+                const b = document.createElement('div');
+                b.className = 'bead';
+                b.id = `bead-${i}`;
+                bar.appendChild(b);
+            }
+        }
+
+        function updateBeads() {
+            const beadTarget = Math.min(target, 108);
+            const inMala = count % target;
+            for (let i = 0; i < 108; i++) {
+                const b = document.getElementById(`bead-${i}`);
+                if (!b) continue;
+                if (i >= beadTarget) {
+                    b.className = 'bead';
+                    b.style.opacity = '0.15';
+                } else {
+                    b.style.opacity = '';
+                    b.className = 'bead' + (i < inMala ? ' done' : (i === inMala && count > 0 ? ' current' : ''));
+                }
+            }
+        }
+
+        // ── Language ──────────────────────────────────────────────────────────────
+        function setLang(l) {
+            lang = l;
+            document.getElementById('btnHi').classList.toggle('active', l === 'hi');
+            document.getElementById('btnEn').classList.toggle('active', l === 'en');
+            applyLang();
+            saveState();
+        }
+
+        function applyLang() {
+            const t = I18N[lang];
+            document.getElementById('lbl-select').textContent = t.selectLabel;
+            document.getElementById('lbl-target').textContent = t.targetLabel;
+            document.getElementById('japBtnText').textContent = t.japBtn;
+            document.getElementById('malaLabel').textContent = t.malaLabel;
+            document.getElementById('totalLabel').textContent = t.totalLabel;
+            document.getElementById('lbl-today').textContent = t.todayLabel;
+            document.getElementById('lbl-malas').textContent = t.malasLabel;
+            document.getElementById('lbl-total').textContent = t.totalStatLabel;
+            document.getElementById('lbl-sound').textContent = t.soundLabel;
+            document.getElementById('btn-reset').textContent = t.resetBtn;
+            const resetAllBtn = document.getElementById('btn-resetall');
+            resetAllBtn.textContent = t.resetAllBtn;
+            resetAllBtn.className = 'btn-secondary danger'; // preserve danger class
+            document.getElementById('btn-share').textContent = t.shareBtn;
+            document.getElementById('customName').placeholder = t.customPlaceholder;
+            document.documentElement.lang = lang === 'hi' ? 'hi' : 'en';
+        }
+
+        // ── Name Selection ────────────────────────────────────────────────────────
+        function selectName(i) {
+            selectedIdx = i;
+            customNameVal = '';
+            document.getElementById('customName').value = '';
+            buildNameGrid();
+            render();
+            saveState();
+        }
+
+        function onCustomName() {
+            customNameVal = document.getElementById('customName').value;
+            buildNameGrid(); // deselect chips
+            render();
+            saveState();
+        }
+
+        function getCurrentName() {
+            if (customNameVal.trim()) return { hi: customNameVal, en: customNameVal, mantra: customNameVal };
+            return NAMES[selectedIdx] || NAMES[0];
+        }
+
+        // ── Jap Logic ─────────────────────────────────────────────────────────────
+        function doJap() {
+            history.push(count);
+            if (history.length > 50) history.shift();
+
+            count++;
+            todayCount++;
+            totalAllTime++;
+
+
+            if (count % target === 0) {
+                malasDone++;
+                showCompletion();
+            }
+
+            playClick();
+            animateCount();
+            spawnFloatingOm();
+            render();
+            saveState();
+        }
+
+        function undoJap() {
+            if (history.length === 0 || count === 0) return;
+            count = history.pop();
+            if (todayCount > 0) todayCount--;
+            if (totalAllTime > 0) totalAllTime--;
+            malasDone = Math.floor(count / target);
+            document.getElementById('completionBanner').classList.remove('show');
+            render();
+            saveState();
+        }
+
+        function resetCurrent() {
+            if (!confirm(lang === 'hi' ? 'वर्तमान जाप रीसेट करें?' : 'Reset current count?')) return;
+            count = 0;
+            malasDone = 0;
+            history = [];
+            document.getElementById('completionBanner').classList.remove('show');
+            render();
+            saveState();
+        }
+
+        function resetAll() {
+            if (!confirm(lang === 'hi' ? 'सब कुछ रीसेट करें? यह पूर्ववत नहीं होगा।' : 'Reset everything? This cannot be undone.')) return;
+            count = 0; malasDone = 0; totalAllTime = 0; todayCount = 0; history = [];
+            document.getElementById('completionBanner').classList.remove('show');
+            render();
+            saveState();
+        }
+
+        // ── Target ────────────────────────────────────────────────────────────────
+        function updateTarget() {
+            const v = parseInt(document.getElementById('targetInput').value);
+            if (v > 0) {
+                target = v;
+                malasDone = Math.floor(count / target);
+                [108, 1008, 11].forEach(p => {
+                    document.getElementById('pre' + p)?.classList.toggle('active', p === v);
+                });
+                render();
+                saveState();
+            }
+        }
+
+        function setPreset(v) {
+            target = v;
+            document.getElementById('targetInput').value = v;
+            malasDone = Math.floor(count / target);
+            [108, 1008, 11].forEach(p => {
+                document.getElementById('pre' + p)?.classList.toggle('active', p === v);
+            });
+            render();
+            saveState();
+        }
+
+        // ── Render ────────────────────────────────────────────────────────────────
+        function render() {
+            const name = getCurrentName();
+            document.getElementById('currentNameHi').textContent = name.hi;
+            document.getElementById('currentNameEn').textContent = name.en;
+            document.getElementById('countDisplay').textContent = count;
+            document.getElementById('malaCount').textContent = malasDone;
+            document.getElementById('totalCount').textContent = totalAllTime;
+            document.getElementById('statToday').textContent = todayCount;
+            document.getElementById('statMalas').textContent = malasDone;
+            document.getElementById('statTotal').textContent = totalAllTime;
+            updateBeads();
+        }
+
+        // ── Animations ────────────────────────────────────────────────────────────
+        function animateCount() {
+            const el = document.getElementById('countDisplay');
+            el.classList.add('bump');
+            setTimeout(() => el.classList.remove('bump'), 200);
+        }
+
+        function spawnFloatingOm() {
+            const btn = document.getElementById('japBtn');
+            const rect = btn.getBoundingClientRect();
+            const el = document.createElement('div');
+            el.className = 'float-om';
+            el.textContent = ['ॐ', '🙏', '✨', '🌸'][Math.floor(Math.random() * 4)];
+            el.style.left = (rect.left + rect.width / 2 - 20 + (Math.random() - 0.5) * 60) + 'px';
+            el.style.top = (rect.top - 10) + 'px';
+            el.style.color = ['#FFD700', '#FF9933', '#FF6EC7', '#FFF0A0'][Math.floor(Math.random() * 4)];
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1200);
+
+            // Ripple on button
+            btn.classList.add('ripple-effect');
+            setTimeout(() => btn.classList.remove('ripple-effect'), 300);
+        }
+
+        function showCompletion() {
+            const banner = document.getElementById('completionBanner');
+            const text = document.getElementById('completionText');
+            text.textContent = I18N[lang].completionText(malasDone);
+            banner.classList.add('show');
+            setTimeout(() => banner.classList.remove('show'), 4000);
+        }
+
+        // ── Sound ─────────────────────────────────────────────────────────────────
+        let audioCtx = null;
+        function getAudioCtx() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            return audioCtx;
+        }
+
+        function playClick() {
+            if (!document.getElementById('soundToggle').checked) return;
+            try {
+                const ctx = getAudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.15);
+            } catch (e) { }
+        }
+
+        // ── Share ─────────────────────────────────────────────────────────────────
+        function shareCount() {
+            const name = getCurrentName();
+            const text = I18N[lang].shareText(name.hi, todayCount, malasDone, totalAllTime);
+            if (navigator.share) {
+                navigator.share({ title: 'नाम जाप काउंटर', text });
+            } else {
+                navigator.clipboard?.writeText(text).then(() => {
+                    alert(lang === 'hi' ? 'कॉपी हो गया!' : 'Copied to clipboard!');
+                }).catch(() => alert(text));
+            }
+        }
+
+        // ── Particles ─────────────────────────────────────────────────────────────
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const colors = ['#FFD700', '#FF9933', '#FF6EC7', '#FFF0A0', '#ffffff'];
+            for (let i = 0; i < 25; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 4 + 2;
+                p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random() * 100}%;
+      background:${colors[Math.floor(Math.random() * colors.length)]};
+      animation-duration:${Math.random() * 10 + 8}s;
+      animation-delay:${Math.random() * 10}s;
+      box-shadow: 0 0 ${size * 2}px currentColor;
+    `;
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+
+        // ── Keyboard Shortcut ─────────────────────────────────────────────────────
+        document.addEventListener('keydown', (e) => {
+            const tag = document.activeElement ? document.activeElement.tagName : '';
+            const isInput = tag === 'INPUT' || tag === 'TEXTAREA';
+            if (!isInput && (e.code === 'Space' || e.code === 'Enter')) {
+                e.preventDefault();
+                doJap();
+            }
+            if (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey) && !isInput) {
+                e.preventDefault();
+                undoJap();
+            }
+        });
+        // ── Service Worker Registration ─────────────────────────────────────────
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => { });
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#4a1080"/>
+      <stop offset="100%" stop-color="#1a0533"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFD700"/>
+      <stop offset="50%" stop-color="#FF9933"/>
+      <stop offset="100%" stop-color="#FFF0A0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="102" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="215" fill="none" stroke="rgba(255,215,0,0.4)" stroke-width="10"/>
+  <circle cx="256" cy="256" r="182" fill="none" stroke="rgba(255,153,51,0.25)" stroke-width="6"/>
+  <text x="256" y="278" font-size="230" text-anchor="middle" dominant-baseline="middle" fill="url(#gold)" font-family="serif">&#x950;</text>
+  <text x="256" y="420" font-size="44" text-anchor="middle" fill="rgba(255,215,0,0.85)" font-family="sans-serif" font-weight="bold">Nam Jap</text>
+</svg>
